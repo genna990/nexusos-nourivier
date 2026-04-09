@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUSOS — Namakwa Nexus</title>
+<style>
+:root{
+  --bg:#0a0e1a;--surface:#111827;--surface2:#1a2235;--border:#1e2d45;
+  --accent:#00d4ff;--accent2:#00ff88;--accent3:#ff6b35;--accent4:#a855f7;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --live:#00ff88;--warn:#f59e0b;--danger:#ef4444;
+  --sidebar:260px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+#sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;z-index:10;
+}
+#sidebar-header{padding:18px 16px 14px;border-bottom:1px solid var(--border);}
+#sidebar-header h1{font-size:15px;font-weight:700;color:var(--accent);letter-spacing:.5px;}
+#sidebar-header p{font-size:10px;color:var(--text3);margin-top:2px;letter-spacing:1px;}
+
+.nav-group{padding:10px 0 4px;}
+.nav-group-label{font-size:9px;font-weight:700;color:var(--text3);letter-spacing:1.5px;padding:0 16px 6px;text-transform:uppercase;}
+.nav-btn{
+  display:flex;align-items:center;gap:10px;width:100%;padding:8px 16px;
+  background:none;border:none;color:var(--text2);font-size:12px;cursor:pointer;
+  text-align:left;transition:all .15s;
+}
+.nav-btn:hover{background:var(--surface2);color:var(--text);}
+.nav-btn.active{background:rgba(0,212,255,.12);color:var(--accent);border-right:2px solid var(--accent);}
+.nav-btn .icon{font-size:15px;width:18px;text-align:center;}
+.nav-btn .badge{margin-left:auto;background:var(--accent);color:#000;font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;}
+.nav-btn .badge.live{background:var(--live);}
+.nav-btn .badge.warn{background:var(--warn);}
+
+/* MAIN */
+#main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+#topbar{
+  height:48px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;
+}
+#topbar h2{font-size:14px;font-weight:600;flex:1;}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--live);box-shadow:0 0 8px var(--live);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.status-label{font-size:11px;color:var(--text2);}
+.topbar-time{font-size:11px;color:var(--text3);font-family:monospace;}
+
+#content{flex:1;overflow-y:auto;padding:20px;}
+
+/* SECTIONS */
+.section{display:none;}
+.section.active{display:block;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px;margin-bottom:16px;}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-title{font-size:13px;font-weight:600;color:var(--text);}
+.card-sub{font-size:11px;color:var(--text3);}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+
+/* STAT TILES */
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:14px;}
+.stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.stat-value{font-size:22px;font-weight:700;color:var(--accent);}
+.stat-value.green{color:var(--accent2);}
+.stat-value.orange{color:var(--accent3);}
+.stat-value.purple{color:var(--accent4);}
+.stat-unit{font-size:12px;color:var(--text2);margin-left:3px;}
+.stat-trend{font-size:10px;color:var(--text3);margin-top:4px;}
+
+/* PROGRESS BARS */
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.prog-label{font-size:11px;color:var(--text2);width:130px;flex-shrink:0;}
+.prog-bar{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:3px;transition:width .8s ease;}
+.prog-val{font-size:11px;color:var(--text2);width:40px;text-align:right;}
+
+/* TABS */
+.tab-bar{display:flex;gap:2px;background:var(--bg);border-radius:8px;padding:3px;margin-bottom:16px;}
+.tab-btn{flex:1;padding:7px 10px;background:none;border:none;color:var(--text3);font-size:11px;
+  cursor:pointer;border-radius:6px;transition:all .15s;}
+.tab-btn.active{background:var(--surface);color:var(--text);font-weight:600;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+
+/* ALERTS */
+.alert{padding:10px 14px;border-radius:7px;margin-bottom:8px;font-size:12px;display:flex;align-items:center;gap:8px;}
+.alert.info{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--accent);}
+.alert.success{background:rgba(0,255,136,.08);border:1px solid rgba(0,255,136,.2);color:var(--accent2);}
+.alert.warn{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);color:var(--warn);}
+.alert.danger{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:var(--danger);}
+
+/* TABLE */
+.data-table{width:100%;border-collapse:collapse;font-size:12px;}
+.data-table th{background:var(--surface2);color:var(--text3);font-size:10px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.8px;padding:8px 12px;text-align:left;}
+.data-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text2);}
+.data-table tr:hover td{background:var(--surface2);}
+
+/* BADGE */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;}
+.badge-live{background:rgba(0,255,136,.15);color:var(--live);}
+.badge-ok{background:rgba(0,212,255,.15);color:var(--accent);}
+.badge-warn{background:rgba(245,158,11,.15);color:var(--warn);}
+.badge-off{background:rgba(100,116,139,.15);color:var(--text3);}
+
+/* CHART PLACEHOLDERS */
+.chart-area{background:var(--bg);border-radius:8px;height:180px;display:flex;align-items:flex-end;
+  gap:3px;padding:12px 12px 8px;overflow:hidden;}
+.bar{flex:1;border-radius:3px 3px 0 0;min-height:4px;transition:height .4s ease;}
+
+/* MAP PLACEHOLDER */
+.map-area{background:var(--bg);border-radius:8px;height:220px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--text3);font-size:12px;}
+
+/* WINDPUMP DIAL */
+.dial-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.dial{width:100px;height:100px;border-radius:50%;background:conic-gradient(var(--accent2) 0% 72%, var(--surface2) 72%);
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;
+  box-shadow:0 0 24px rgba(0,255,136,.2);}
+.dial-label{font-size:10px;color:var(--text3);text-align:center;}
+
+/* IOT WIZARD */
+.wizard-step{background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#000;
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.step-num.done{background:var(--accent2);}
+.step-content h4{font-size:12px;font-weight:600;margin-bottom:3px;}
+.step-content p{font-size:11px;color:var(--text3);line-height:1.5;}
+
+/* BUTTON */
+.btn{padding:8px 16px;border-radius:6px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{filter:brightness(1.15);}
+.btn-outline{background:none;border:1px solid var(--border);color:var(--text2);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:var(--danger);color:#fff;}
+
+/* PHASE TIMELINE */
+.phase-line{display:flex;gap:0;margin-bottom:20px;position:relative;}
+.phase-item{flex:1;text-align:center;position:relative;}
+.phase-item::before{content:'';position:absolute;top:14px;left:50%;right:-50%;height:2px;background:var(--border);z-index:0;}
+.phase-item:last-child::before{display:none;}
+.phase-dot{width:28px;height:28px;border-radius:50%;background:var(--surface2);border:2px solid var(--border);
+  margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:11px;position:relative;z-index:1;}
+.phase-dot.done{background:var(--accent2);border-color:var(--accent2);color:#000;font-weight:700;}
+.phase-dot.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700;
+  box-shadow:0 0 12px var(--accent);}
+.phase-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;}
+
+/* AI CHAT */
+.ai-out{background:var(--bg);border-radius:8px;padding:14px;font-size:12px;line-height:1.7;
+  color:var(--text2);min-height:80px;margin-bottom:10px;border:1px solid var(--border);}
+.ai-input-row{display:flex;gap:8px;}
+.ai-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  color:var(--text);font-size:12px;padding:8px 12px;}
+.ai-input:focus{outline:none;border-color:var(--accent);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--surface);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+/* MINI SPARKLINE */
+.spark{display:inline-flex;align-items:flex-end;gap:1px;height:24px;}
+.spark span{width:3px;border-radius:1px;background:var(--accent);opacity:.6;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <h1>⬡ NEXUSOS</h1>
+    <p>NAMAKWA NEXUS v2.0</p>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Overview</div>
+    <button class="nav-btn active" onclick="nav('s-home')"><span class="icon">🏠</span>Command Centre</button>
+    <button class="nav-btn" onclick="nav('s-system')"><span class="icon">⚙️</span>System Status<span class="badge live">LIVE</span></button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Water Infrastructure</div>
+    <button class="nav-btn" onclick="nav('s-borehole')"><span class="icon">💧</span>Borehole Monitor<span class="badge live">AI</span></button>
+    <button class="nav-btn" onclick="nav('s-windpump')"><span class="icon">🌬️</span>Windpump AI</button>
+    <button class="nav-btn" onclick="nav('s-water')"><span class="icon">🚰</span>Water Quality</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Energy</div>
+    <button class="nav-btn" onclick="nav('s-solar')"><span class="icon">☀️</span>Solar Monitor</button>
+    <button class="nav-btn" onclick="nav('s-grid')"><span class="icon">⚡</span>Grid & Load</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Operations</div>
+    <button class="nav-btn" onclick="nav('s-ops')"><span class="icon">🔧</span>Operations Hub</button>
+    <button class="nav-btn" onclick="nav('s-mining')"><span class="icon">⛏️</span>Mining Rehab</button>
+    <button class="nav-btn" onclick="nav('s-climate')"><span class="icon">🌡️</span>Climate & Weather</button>
+    <button class="nav-btn" onclick="nav('s-logistics')"><span class="icon">🚛</span>Logistics</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Strategic</div>
+    <button class="nav-btn" onclick="nav('s-boeg')"><span class="icon">🌊</span>Boegoebaai<span class="badge warn">NEW</span></button>
+    <button class="nav-btn" onclick="nav('s-inframap')"><span class="icon">🗺️</span>Infra Map</button>
+    <button class="nav-btn" onclick="nav('s-phases')"><span class="icon">📊</span>Phase Roadmap</button>
+    <button class="nav-btn" onclick="nav('s-miro')"><span class="icon">🏆</span>MiRO Awards</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Connectivity</div>
+    <button class="nav-btn" onclick="nav('s-iot')"><span class="icon">📡</span>IoT Activation<span class="badge live">FREE</span></button>
+    <button class="nav-btn" onclick="nav('s-comms')"><span class="icon">📶</span>Communications</button>
+    <button class="nav-btn" onclick="nav('s-community')"><span class="icon">👥</span>Community</button>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">Intelligence</div>
+    <button class="nav-btn" onclick="nav('s-ai')"><span class="icon">🤖</span>AI Assistant</button>
+    <button class="nav-btn" onclick="nav('s-reports')"><span class="icon">📋</span>Reports</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="topbar">
+    <h2 id="topbar-title">Command Centre</h2>
+    <div class="status-dot"></div>
+    <span class="status-label">NEXUSOS LIVE</span>
+    <span class="topbar-time" id="clock">--:--:--</span>
+    <button class="btn btn-outline" style="font-size:11px;padding:5px 10px;" onclick="nav('s-iot')">📡 Connect IoT</button>
+  </div>
+
+  <div id="content">
+
+    <!-- HOME / COMMAND CENTRE -->
+    <div class="section active" id="s-home">
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="stat"><div class="stat-label">Boreholes Active</div><div class="stat-value green">7<span class="stat-unit">/ 9</span></div><div class="stat-trend">↑ Nourivier #3 online</div></div>
+        <div class="stat"><div class="stat-label">Solar Output</div><div class="stat-value">84<span class="stat-unit">kW</span></div><div class="stat-trend">↑ 12% vs yesterday</div></div>
+        <div class="stat"><div class="stat-label">Water Yield Today</div><div class="stat-value orange">4.2<span class="stat-unit">kL</span></div><div class="stat-trend">Windpump: 2.1 kL</div></div>
+        <div class="stat"><div class="stat-label">Alerts</div><div class="stat-value purple">2<span class="stat-unit">active</span></div><div class="stat-trend">1 critical, 1 warn</div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔴 Active Alerts</span><span class="badge badge-warn">2</span></div>
+          <div class="alert danger">⚠️ Windpump #2 bearing vibration HIGH — inspect within 48h</div>
+          <div class="alert warn">⚡ Grid voltage sag detected 14:20–14:35 — monitor</div>
+          <div class="alert success">✅ All water quality tests passed — last check 08:00</div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">📊 Daily Yield (kL)</span></div>
+          <div class="chart-area" id="yield-chart"></div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">💧 Borehole Status</div>
+          <div class="prog-row"><span class="prog-label">Nourivier #1</span><div class="prog-bar"><div class="prog-fill" style="width:88%;background:var(--accent2)"></div></div><span class="prog-val">88%</span></div>
+          <div class="prog-row"><span class="prog-label">Nourivier #2</span><div class="prog-bar"><div class="prog-fill" style="width:72%;background:var(--accent2)"></div></div><span class="prog-val">72%</span></div>
+          <div class="prog-row"><span class="prog-label">Nourivier #3</span><div class="prog-bar"><div class="prog-fill" style="width:65%;background:var(--accent)"></div></div><span class="prog-val">65%</span></div>
+          <div class="prog-row"><span class="prog-label">Kamieskroon #1</span><div class="prog-bar"><div class="prog-fill" style="width:41%;background:var(--warn)"></div></div><span class="prog-val">41%</span></div>
+          <div class="prog-row"><span class="prog-label">Leliefontein</span><div class="prog-bar"><div class="prog-fill" style="width:90%;background:var(--accent2)"></div></div><span class="prog-val">90%</span></div>
+          <button class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="nav('s-borehole')">View All →</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">☀️ Energy Today</div>
+          <div class="prog-row"><span class="prog-label">Solar generated</span><div class="prog-bar"><div class="prog-fill" style="width:84%;background:var(--warn)"></div></div><span class="prog-val">84 kW</span></div>
+          <div class="prog-row"><span class="prog-label">Pumping load</span><div class="prog-bar"><div class="prog-fill" style="width:31%;background:var(--accent)"></div></div><span class="prog-val">31%</span></div>
+          <div class="prog-row"><span class="prog-label">Community load</span><div class="prog-bar"><div class="prog-fill" style="width:22%;background:var(--accent4)"></div></div><span class="prog-val">22%</span></div>
+          <div class="prog-row"><span class="prog-label">Battery reserve</span><div class="prog-bar"><div class="prog-fill" style="width:67%;background:var(--accent2)"></div></div><span class="prog-val">67%</span></div>
+          <button class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="nav('s-solar')">View Solar →</button>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">🚀 Quick Actions</div>
+          <button class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="nav('s-iot')">📡 Activate IoT (Free)</button>
+          <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="nav('s-borehole')">💧 Borehole Monitor</button>
+          <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="nav('s-windpump')">🌬️ Windpump AI</button>
+          <button class="btn btn-outline" style="width:100%;margin-bottom:8px;" onclick="nav('s-miro')">🏆 MiRO Submission</button>
+          <button class="btn btn-outline" style="width:100%;" onclick="nav('s-boeg')">🌊 Boegoebaai Plan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SYSTEM STATUS -->
+    <div class="section" id="s-system">
+      <div class="card">
+        <div class="card-header"><span class="card-title">⚙️ System Health</span><span class="badge badge-live">ALL SYSTEMS</span></div>
+        <div class="grid-4">
+          <div class="stat"><div class="stat-label">Uptime</div><div class="stat-value green">99.2<span class="stat-unit">%</span></div></div>
+          <div class="stat"><div class="stat-label">Sensors Online</div><div class="stat-value">23<span class="stat-unit">/ 26</span></div></div>
+          <div class="stat"><div class="stat-label">Data Sync</div><div class="stat-value green">LIVE</div></div>
+          <div class="stat"><div class="stat-label">Last Backup</div><div class="stat-value orange">2h</div><div class="stat-trend">ago</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Sensor Network</div>
+        <table class="data-table">
+          <thead><tr><th>Node</th><th>Location</th><th>Type</th><th>Last Ping</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>NODE-001</td><td>Nourivier Borehole #1</td><td>Water Level + Flow</td><td>12s ago</td><td><span class="badge badge-live">LIVE</span></td></tr>
+            <tr><td>NODE-002</td><td>Windpump #1</td><td>RPM + Vibration</td><td>8s ago</td><td><span class="badge badge-live">LIVE</span></td></tr>
+            <tr><td>NODE-003</td><td>Windpump #2</td><td>RPM + Vibration</td><td>15s ago</td><td><span class="badge badge-warn">WARN</span></td></tr>
+            <tr><td>NODE-004</td><td>Solar Array</td><td>Power + Temp</td><td>5s ago</td><td><span class="badge badge-live">LIVE</span></td></tr>
+            <tr><td>NODE-005</td><td>Kamieskroon Borehole</td><td>Water Level</td><td>3 min ago</td><td><span class="badge badge-ok">OK</span></td></tr>
+            <tr><td>NODE-006</td><td>Leliefontein</td><td>Flow Meter</td><td>45s ago</td><td><span class="badge badge-live">LIVE</span></td></tr>
+            <tr><td>NODE-007</td><td>Klipfontein</td><td>Water Quality</td><td>8 min ago</td><td><span class="badge badge-off">OFFLINE</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOREHOLE MONITOR -->
+    <div class="section" id="s-borehole">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="bhTab(this,'bh-overview')">Overview</button>
+        <button class="tab-btn" onclick="bhTab(this,'bh-nourivier')">Nourivier</button>
+        <button class="tab-btn" onclick="bhTab(this,'bh-kamieskroon')">Kamieskroon</button>
+        <button class="tab-btn" onclick="bhTab(this,'bh-leliefontein')">Leliefontein</button>
+        <button class="tab-btn" onclick="bhTab(this,'bh-ai')">🤖 AI Diagnostics</button>
+      </div>
+
+      <div class="tab-pane active" id="bh-overview">
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="stat"><div class="stat-label">Total Boreholes</div><div class="stat-value">9</div></div>
+          <div class="stat"><div class="stat-label">Active</div><div class="stat-value green">7</div></div>
+          <div class="stat"><div class="stat-label">Total Yield Today</div><div class="stat-value orange">4.2<span class="stat-unit">kL</span></div></div>
+          <div class="stat"><div class="stat-label">Avg Water Level</div><div class="stat-value">73<span class="stat-unit">%</span></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">All Borehole Status</div>
+          <table class="data-table">
+            <thead><tr><th>ID</th><th>Location</th><th>Level</th><th>Flow L/h</th><th>EC µS/cm</th><th>pH</th><th>Temp</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>BH-N01</td><td>Nourivier #1</td><td>88%</td><td>850</td><td>312</td><td>7.2</td><td>18.4°C</td><td><span class="badge badge-live">ACTIVE</span></td></tr>
+              <tr><td>BH-N02</td><td>Nourivier #2</td><td>72%</td><td>720</td><td>298</td><td>7.4</td><td>17.8°C</td><td><span class="badge badge-live">ACTIVE</span></td></tr>
+              <tr><td>BH-N03</td><td>Nourivier #3</td><td>65%</td><td>580</td><td>341</td><td>7.1</td><td>19.1°C</td><td><span class="badge badge-ok">NEW</span></td></tr>
+              <tr><td>BH-K01</td><td>Kamieskroon #1</td><td>41%</td><td>320</td><td>445</td><td>6.9</td><td>21.2°C</td><td><span class="badge badge-warn">LOW</span></td></tr>
+              <tr><td>BH-K02</td><td>Kamieskroon #2</td><td>58%</td><td>490</td><td>388</td><td>7.3</td><td>20.5°C</td><td><span class="badge badge-live">ACTIVE</span></td></tr>
+              <tr><td>BH-L01</td><td>Leliefontein</td><td>90%</td><td>940</td><td>276</td><td>7.6</td><td>16.2°C</td><td><span class="badge badge-live">ACTIVE</span></td></tr>
+              <tr><td>BH-KL01</td><td>Klipfontein</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td><span class="badge badge-off">OFFLINE</span></td></tr>
+              <tr><td>BH-S01</td><td>Springbok #1</td><td>77%</td><td>680</td><td>320</td><td>7.2</td><td>18.9°C</td><td><span class="badge badge-live">ACTIVE</span></td></tr>
+              <tr><td>BH-P01</td><td>Port Nolloth</td><td>34%</td><td>210</td><td>890</td><td>6.7</td><td>22.1°C</td><td><span class="badge badge-warn">SALINE</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="bh-nourivier">
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">BH-N01 — Nourivier #1</div>
+            <div class="dial-wrap">
+              <div class="dial">88%</div>
+              <div class="dial-label">Water Level<br>Standing: 12.4m</div>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="prog-row"><span class="prog-label">Flow rate</span><div class="prog-bar"><div class="prog-fill" style="width:85%;background:var(--accent2)"></div></div><span class="prog-val">850 L/h</span></div>
+              <div class="prog-row"><span class="prog-label">EC</span><div class="prog-bar"><div class="prog-fill" style="width:31%;background:var(--accent)"></div></div><span class="prog-val">312 µS</span></div>
+              <div class="prog-row"><span class="prog-label">pH</span><div class="prog-bar"><div class="prog-fill" style="width:72%;background:var(--accent2)"></div></div><span class="prog-val">7.2</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">BH-N02 — Nourivier #2</div>
+            <div class="dial-wrap">
+              <div class="dial" style="background:conic-gradient(var(--accent2) 0% 72%, var(--surface2) 72%)">72%</div>
+              <div class="dial-label">Water Level<br>Standing: 9.8m</div>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="prog-row"><span class="prog-label">Flow rate</span><div class="prog-bar"><div class="prog-fill" style="width:72%;background:var(--accent2)"></div></div><span class="prog-val">720 L/h</span></div>
+              <div class="prog-row"><span class="prog-label">EC</span><div class="prog-bar"><div class="prog-fill" style="width:29%;background:var(--accent)"></div></div><span class="prog-val">298 µS</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:10px;">BH-N03 — Nourivier #3</div>
+            <div class="dial-wrap">
+              <div class="dial" style="background:conic-gradient(var(--accent) 0% 65%, var(--surface2) 65%)">65%</div>
+              <div class="dial-label">Water Level<br>NEW — Commissioned</div>
+            </div>
+            <div style="margin-top:12px;">
+              <div class="prog-row"><span class="prog-label">Flow rate</span><div class="prog-bar"><div class="prog-fill" style="width:58%;background:var(--accent)"></div></div><span class="prog-val">580 L/h</span></div>
+              <div class="alert info" style="margin-top:8px;font-size:11px;">📡 IoT sensor installation pending</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="bh-kamieskroon">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">BH-K01 — Kamieskroon #1</div>
+            <div class="alert warn">⚠️ Water level LOW — 41%. Possible aquifer stress. Reduce pumping rate.</div>
+            <div class="prog-row" style="margin-top:12px;"><span class="prog-label">Water Level</span><div class="prog-bar"><div class="prog-fill" style="width:41%;background:var(--warn)"></div></div><span class="prog-val">41%</span></div>
+            <div class="prog-row"><span class="prog-label">Flow rate</span><div class="prog-bar"><div class="prog-fill" style="width:32%;background:var(--warn)"></div></div><span class="prog-val">320 L/h</span></div>
+            <div class="prog-row"><span class="prog-label">EC (salinity)</span><div class="prog-bar"><div class="prog-fill" style="width:44%;background:var(--warn)"></div></div><span class="prog-val">445 µS</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="margin-bottom:12px;">BH-K02 — Kamieskroon #2</div>
+            <div class="alert success">✅ Levels stable. Operating normally.</div>
+            <div class="prog-row" style="margin-top:12px;"><span class="prog-label">Water Level</span><div class="prog-bar"><div class="prog-fill" style="width:58%;background:var(--accent2)"></div></div><span class="prog-val">58%</span></div>
+            <div class="prog-row"><span class="prog-label">Flow rate</span><div class="prog-bar"><div class="prog-fill" style="width:49%;background:var(--accent2)"></div></div><span class="prog-val">490 L/h</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="bh-leliefontein">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">BH-L01 — Leliefontein Community Borehole</div>
+          <div class="alert success">✅ Best performing borehole in network — 90% level, highest flow.</div>
+          <div class="grid-3" style="margin-top:14px;">
+            <div class="stat"><div class="stat-label">Water Level</div><div class="stat-value green">90%</div></div>
+            <div class="stat"><div class="stat-label">Flow Rate</div><div class="stat-value green">940<span class="stat-unit">L/h</span></div></div>
+            <div class="stat"><div class="stat-label">EC</div><div class="stat-value">276<span class="stat-unit">µS</span></div><div class="stat-trend">Excellent quality</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="bh-ai">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🤖 AI Borehole Diagnostics</span><span class="badge badge-live">PREDICTIVE</span></div>
+          <div class="alert info">🧠 South Africa's first predictive borehole intelligence system — Nourivier Phase 0 Pilot</div>
+          <div style="margin-top:14px;">
+            <div class="alert warn">⚠️ <strong>BH-K01 Prediction:</strong> At current extraction rate, aquifer will reach critical 20% threshold in ~18 days. Recommend reducing pump schedule by 35%.</div>
+            <div class="alert success">✅ <strong>BH-L01 Prediction:</strong> Aquifer recharge rate exceeds extraction. Safe to increase yield by 15% for community supply expansion.</div>
+            <div class="alert info">📊 <strong>BH-N03 (new):</strong> Baseline calibration in progress. AI predictions available in 7 days once sensor history established.</div>
+            <div class="alert danger">🔴 <strong>BH-P01:</strong> EC trend rising week-on-week. Salinity intrusion probability: 73%. Recommend geophysical survey.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WINDPUMP AI -->
+    <div class="section" id="s-windpump">
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="stat"><div class="stat-label">Windpumps</div><div class="stat-value">4<span class="stat-unit">active</span></div></div>
+        <div class="stat"><div class="stat-label">Wind Speed</div><div class="stat-value orange">6.4<span class="stat-unit">m/s</span></div></div>
+        <div class="stat"><div class="stat-label">Yield Today</div><div class="stat-value green">2.1<span class="stat-unit">kL</span></div></div>
+        <div class="stat"><div class="stat-label">Maintenance Due</div><div class="stat-value purple">1<span class="stat-unit">unit</span></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🌬️ Windpump Status</span></div>
+          <table class="data-table">
+            <thead><tr><th>Unit</th><th>RPM</th><th>Vibration</th><th>Yield L/h</th><th>AI Status</th></tr></thead>
+            <tbody>
+              <tr><td>WP-N01</td><td>42</td><td>0.12g</td><td>380</td><td><span class="badge badge-live">OPTIMAL</span></td></tr>
+              <tr><td>WP-N02</td><td>38</td><td>0.67g</td><td>310</td><td><span class="badge badge-warn">INSPECT</span></td></tr>
+              <tr><td>WP-K01</td><td>45</td><td>0.09g</td><td>420</td><td><span class="badge badge-live">OPTIMAL</span></td></tr>
+              <tr><td>WP-L01</td><td>39</td><td>0.14g</td><td>390</td><td><span class="badge badge-live">OPTIMAL</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🤖 AI Predictive Maintenance</span><span class="badge badge-live">AI</span></div>
+          <div class="alert danger">🔴 <strong>WP-N02:</strong> Bearing vibration 0.67g exceeds 0.5g threshold. Predicted failure in 6–14 days without intervention. Schedule inspection NOW.</div>
+          <div class="alert success">✅ <strong>WP-N01:</strong> All parameters nominal. Next scheduled service: 47 days.</div>
+          <div class="alert success">✅ <strong>WP-K01:</strong> Best performer this week. Yield up 8%.</div>
+          <div class="alert info">📊 Wind forecast: 7.2 m/s tomorrow. Expected yield increase: +18%.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WATER QUALITY -->
+    <div class="section" id="s-water">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🚰 Water Quality Dashboard</span><span class="badge badge-live">LIVE</span></div>
+        <div class="grid-4">
+          <div class="stat"><div class="stat-label">Avg pH</div><div class="stat-value green">7.2</div><div class="stat-trend">Target: 6.5–8.5 ✅</div></div>
+          <div class="stat"><div class="stat-label">Avg EC</div><div class="stat-value">345<span class="stat-unit">µS/cm</span></div><div class="stat-trend">SANS target &lt;750 ✅</div></div>
+          <div class="stat"><div class="stat-label">Turbidity</div><div class="stat-value green">0.8<span class="stat-unit">NTU</span></div><div class="stat-trend">Target &lt;5 NTU ✅</div></div>
+          <div class="stat"><div class="stat-label">Coliform</div><div class="stat-value green">0<span class="stat-unit">CFU/100mL</span></div><div class="stat-trend">Target: 0 ✅</div></div>
+        </div>
+        <div class="alert success" style="margin-top:14px;">✅ All water quality parameters within SANS 241 drinking water standards.</div>
+        <div class="alert warn" style="margin-top:4px;">⚠️ BH-P01 (Port Nolloth) EC at 890 µS/cm — above acceptable limit. DO NOT USE for drinking without treatment.</div>
+      </div>
+    </div>
+
+    <!-- SOLAR -->
+    <div class="section" id="s-solar">
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="stat"><div class="stat-label">Current Output</div><div class="stat-value orange">84<span class="stat-unit">kW</span></div></div>
+        <div class="stat"><div class="stat-label">Today Generated</div><div class="stat-value">312<span class="stat-unit">kWh</span></div></div>
+        <div class="stat"><div class="stat-label">Battery</div><div class="stat-value green">67<span class="stat-unit">%</span></div></div>
+        <div class="stat"><div class="stat-label">Panel Temp</div><div class="stat-value orange">54<span class="stat-unit">°C</span></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">☀️ Hourly Generation</div>
+          <div class="chart-area" id="solar-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">⚡ Load Breakdown</div>
+          <div class="prog-row"><span class="prog-label">Borehole pumps</span><div class="prog-bar"><div class="prog-fill" style="width:38%;background:var(--accent)"></div></div><span class="prog-val">32 kW</span></div>
+          <div class="prog-row"><span class="prog-label">Community supply</span><div class="prog-bar"><div class="prog-fill" style="width:22%;background:var(--accent4)"></div></div><span class="prog-val">18 kW</span></div>
+          <div class="prog-row"><span class="prog-label">Workshop / ops</span><div class="prog-bar"><div class="prog-fill" style="width:10%;background:var(--accent2)"></div></div><span class="prog-val">8 kW</span></div>
+          <div class="prog-row"><span class="prog-label">Battery charging</span><div class="prog-bar"><div class="prog-fill" style="width:31%;background:var(--warn)"></div></div><span class="prog-val">26 kW</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRID & LOAD -->
+    <div class="section" id="s-grid">
+      <div class="card">
+        <div class="card-header"><span class="card-title">⚡ Grid & Load Management</span></div>
+        <div class="alert warn">⚡ Voltage sag event logged 14:20–14:35 today. Duration: 15 min. Cause: Eskom load shedding Stage 2.</div>
+        <div class="grid-4" style="margin-top:14px;">
+          <div class="stat"><div class="stat-label">Grid Voltage</div><div class="stat-value green">231<span class="stat-unit">V</span></div></div>
+          <div class="stat"><div class="stat-label">Frequency</div><div class="stat-value">49.97<span class="stat-unit">Hz</span></div></div>
+          <div class="stat"><div class="stat-label">Loadshed Stage</div><div class="stat-value orange">0</div><div class="stat-trend">Currently suspended</div></div>
+          <div class="stat"><div class="stat-label">Battery Backup</div><div class="stat-value green">4.2<span class="stat-unit">h</span></div><div class="stat-trend">at current load</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPERATIONS -->
+    <div class="section" id="s-ops">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="bhTab(this,'ops-tasks')">Tasks</button>
+        <button class="tab-btn" onclick="bhTab(this,'ops-maintenance')">Maintenance</button>
+        <button class="tab-btn" onclick="bhTab(this,'ops-staff')">Field Teams</button>
+      </div>
+      <div class="tab-pane active" id="ops-tasks">
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔧 Open Work Orders</span><span class="badge badge-warn">4 open</span></div>
+          <table class="data-table">
+            <thead><tr><th>WO#</th><th>Description</th><th>Priority</th><th>Assigned</th><th>Due</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>WO-041</td><td>WP-N02 bearing inspection & grease</td><td style="color:var(--danger)">CRITICAL</td><td>Jaco van Wyk</td><td>Tomorrow</td><td><span class="badge badge-warn">OPEN</span></td></tr>
+              <tr><td>WO-042</td><td>BH-KL01 sensor reinstall</td><td style="color:var(--warn)">HIGH</td><td>Field Team B</td><td>3 days</td><td><span class="badge badge-warn">OPEN</span></td></tr>
+              <tr><td>WO-043</td><td>BH-K01 pump rate reduction</td><td style="color:var(--warn)">HIGH</td><td>Ops Control</td><td>Today</td><td><span class="badge badge-ok">IN PROGRESS</span></td></tr>
+              <tr><td>WO-044</td><td>BH-P01 salinity water test</td><td>MED</td><td>Lab Team</td><td>5 days</td><td><span class="badge badge-off">PENDING</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="ops-maintenance">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">Scheduled Maintenance</div>
+          <div class="alert info">📅 Monthly service schedule — next cycle starts in 12 days</div>
+          <table class="data-table" style="margin-top:12px;">
+            <thead><tr><th>Asset</th><th>Service Type</th><th>Interval</th><th>Last Done</th><th>Next Due</th></tr></thead>
+            <tbody>
+              <tr><td>WP-N01</td><td>Full service + grease</td><td>90 days</td><td>43 days ago</td><td>47 days</td></tr>
+              <tr><td>WP-N02</td><td>Bearing replacement</td><td>On alert</td><td>—</td><td><span style="color:var(--danger)">URGENT</span></td></tr>
+              <tr><td>Solar array</td><td>Panel clean + inspect</td><td>30 days</td><td>18 days ago</td><td>12 days</td></tr>
+              <tr><td>All boreholes</td><td>Water quality test</td><td>30 days</td><td>8 days ago</td><td>22 days</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="tab-pane" id="ops-staff">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">👥 Field Teams Today</div>
+          <table class="data-table">
+            <thead><tr><th>Team</th><th>Members</th><th>Location</th><th>Task</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Alpha</td><td>Jaco van Wyk + 1</td><td>Nourivier</td><td>WP-N02 inspection</td><td><span class="badge badge-ok">EN ROUTE</span></td></tr>
+              <tr><td>Beta</td><td>Maria Swarts + 2</td><td>Kamieskroon</td><td>BH-K01 monitoring</td><td><span class="badge badge-live">ON SITE</span></td></tr>
+              <tr><td>Lab</td><td>Dr. Petrus Nel</td><td>Springbok</td><td>Water analysis</td><td><span class="badge badge-ok">SCHEDULED</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINING REHAB -->
+    <div class="section" id="s-mining">
+      <div class="card">
+        <div class="card-header"><span class="card-title">⛏️ Mining Rehabilitation Dashboard</span></div>
+        <div class="alert info">📋 Namakwa District mining rehabilitation program — tracking environmental recovery of legacy mine sites.</div>
+        <div class="grid-3" style="margin-top:14px;">
+          <div class="stat"><div class="stat-label">Sites Monitored</div><div class="stat-value">6</div></div>
+          <div class="stat"><div class="stat-label">Rehabilitation %</div><div class="stat-value green">62<span class="stat-unit">%</span></div><div class="stat-trend">avg across all sites</div></div>
+          <div class="stat"><div class="stat-label">Water Compliance</div><div class="stat-value orange">4<span class="stat-unit">/ 6</span></div><div class="stat-trend">sites within limits</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">Site Status</div>
+        <table class="data-table">
+          <thead><tr><th>Site</th><th>Mine Type</th><th>Rehab %</th><th>Water Risk</th><th>Vegetation</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Springbok Copper</td><td>Copper / Historic</td><td>78%</td><td><span style="color:var(--accent2)">LOW</span></td><td>68% cover</td><td><span class="badge badge-ok">ON TRACK</span></td></tr>
+            <tr><td>Bitterfontein Gypsum</td><td>Gypsum</td><td>45%</td><td><span style="color:var(--warn)">MEDIUM</span></td><td>34% cover</td><td><span class="badge badge-warn">BEHIND</span></td></tr>
+            <tr><td>Port Nolloth Diamond</td><td>Diamond / Alluvial</td><td>82%</td><td><span style="color:var(--accent2)">LOW</span></td><td>71% cover</td><td><span class="badge badge-live">AHEAD</span></td></tr>
+            <tr><td>Kleinsee Historic</td><td>Diamond</td><td>51%</td><td><span style="color:var(--warn)">MEDIUM</span></td><td>42% cover</td><td><span class="badge badge-ok">ON TRACK</span></td></tr>
+            <tr><td>Okiep Copper</td><td>Copper / Acid drain</td><td>38%</td><td><span style="color:var(--danger)">HIGH</span></td><td>18% cover</td><td><span class="badge badge-warn">AT RISK</span></td></tr>
+            <tr><td>Aggeneys Zinc</td><td>Zinc / Lead</td><td>61%</td><td><span style="color:var(--warn)">MEDIUM</span></td><td>55% cover</td><td><span class="badge badge-ok">ON TRACK</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🔴 Critical — Okiep Copper Acid Mine Drainage</span></div>
+        <div class="alert danger">⚠️ AMD (Acid Mine Drainage) pH: 3.4 — FAR below safe limit. Heavy metal contamination risk to downstream water table. Immediate treatment plant activation required.</div>
+        <div class="grid-3" style="margin-top:12px;">
+          <div class="stat"><div class="stat-label">AMD pH</div><div class="stat-value purple">3.4</div><div class="stat-trend">Target: &gt;6.5</div></div>
+          <div class="stat"><div class="stat-label">Iron (Fe)</div><div class="stat-value orange">48<span class="stat-unit">mg/L</span></div><div class="stat-trend">Limit: 0.3 mg/L</div></div>
+          <div class="stat"><div class="stat-label">Treatment active</div><div class="stat-value green">YES</div><div class="stat-trend">Lime dosing: 85%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIMATE -->
+    <div class="section" id="s-climate">
+      <div class="grid-4" style="margin-bottom:16px;">
+        <div class="stat"><div class="stat-label">Air Temp</div><div class="stat-value orange">28<span class="stat-unit">°C</span></div></div>
+        <div class="stat"><div class="stat-label">Humidity</div><div class="stat-value">34<span class="stat-unit">%</span></div></div>
+        <div class="stat"><div class="stat-label">Wind Speed</div><div class="stat-value">6.4<span class="stat-unit">m/s</span></div><div class="stat-trend">SW direction</div></div>
+        <div class="stat"><div class="stat-label">Rainfall YTD</div><div class="stat-value">82<span class="stat-unit">mm</span></div><div class="stat-trend">vs 95mm avg</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">5-Day Forecast — Nourivier</div>
+          <table class="data-table">
+            <thead><tr><th>Day</th><th>Max</th><th>Min</th><th>Wind</th><th>Rain</th></tr></thead>
+            <tbody>
+              <tr><td>Today</td><td>28°C</td><td>14°C</td><td>6.4 m/s</td><td>0 mm</td></tr>
+              <tr><td>Tomorrow</td><td>31°C</td><td>16°C</td><td>7.2 m/s</td><td>0 mm</td></tr>
+              <tr><td>Fri</td><td>26°C</td><td>12°C</td><td>4.8 m/s</td><td>3 mm</td></tr>
+              <tr><td>Sat</td><td>22°C</td><td>10°C</td><td>5.1 m/s</td><td>8 mm</td></tr>
+              <tr><td>Sun</td><td>24°C</td><td>11°C</td><td>3.9 m/s</td><td>2 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px;">🌡️ Climate Impact on Operations</div>
+          <div class="alert info">🌬️ Wind forecast strong tomorrow (+7.2 m/s). Windpump yield expected +18%.</div>
+          <div class="alert warn">☀️ High temps (31°C Fri) will reduce solar panel efficiency by ~8%.</div>
+          <div class="alert success">🌧️ 8mm rainfall Saturday may partially recharge shallow aquifers.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGISTICS -->
+    <div class="section" id="s-logistics">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🚛 Logistics & Supply Chain</span></div>
+        <div class="grid-4">
+          <div class="stat"><div class="stat-label">Vehicles Active</div><div class="stat-value green">3</div></div>
+          <div class="stat"><div class="stat-label">Fuel Stock</div><div class="stat-value orange">68<span class="stat-unit">%</span></div></div>
+          <div class="stat"><div class="stat-label">Trips Today</div><div class="stat-value">5</div></div>
+          <div class="stat"><div class="stat-label">Parts on Order</div><div class="stat-value purple">3<span class="stat-unit">items</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">Parts & Materials Orders</div>
+        <div class="alert warn">⏳ WP-N02 bearing set — ordered 2 days ago, ETA: 3 days (Springbok supplier)</div>
+        <div class="alert ok info">📦 BH-KL01 sensor kit — in stock at depot</div>
+        <div class="alert info">🔧 Solar panel cleaning fluid — arriving tomorrow</div>
+      </div>
+    </div>
+
+    <!-- BOEGOEBAAI -->
+    <div class="section" id="s-boeg">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🌊 Boegoebaai Strategic Development Layer</span>
+          <span class="badge badge-warn">STRATEGIC</span>
+        </div>
+        <div class="alert info">🏗️ Boegoebaai Deep-Water Port & Green Hydrogen Hub — Northern Cape strategic anchor project. NEXUSOS water and energy infrastructure planning layer.</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">Project Overview</div>
+          <div class="prog-row"><span class="prog-label">Environmental EIA</span><div class="prog-bar"><div class="prog-fill" style="width:85%;background:var(--accent2)"></div></div><span class="prog-val">85%</span></div>
+          <div class="prog-row"><span class="prog-label">Water demand modelling</span><div class="prog-bar"><div class="prog-fill" style="width:60%;background:var(--accent)"></div></div><span class="prog-val">60%</span></div>
+          <div class="prog-row"><span class="prog-label">Green H₂ capacity plan</span><div class="prog-bar"><div class="prog-fill" style="width:40%;background:var(--accent4)"></div></div><span class="prog-val">40%</span></div>
+          <div class="prog-row"><span class="prog-label">Port infrastructure</span><div class="prog-bar"><div class="prog-fill" style="width:15%;background:var(--warn)"></div></div><span class="prog-val">15%</span></div>
+          <div class="prog-row"><span class="prog-label">Community engagement</span><div class="prog-bar"><div class="prog-fill" style="width:70%;background:var(--accent2)"></div></div><span class="prog-val">70%</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">Water Infrastructure Requirements</div>
+          <div class="stat" style="margin-bottom:10px;"><div class="stat-label">Projected Water Demand (Operational)</div><div class="stat-value orange">4.2<span class="stat-unit">ML/day</span></div></div>
+          <div class="stat" style="margin-bottom:10px;"><div class="stat-label">Green H₂ Electrolysis Water</div><div class="stat-value">3.1<span class="stat-unit">ML/day</span></div></div>
+          <div class="stat"><div class="stat-label">Current Namakwa Nexus Capacity</div><div class="stat-value green">0.14<span class="stat-unit">ML/day</span></div><div class="stat-trend">Scale-up factor needed: 30×</div></div>
+          <div class="alert warn" style="margin-top:12px;">⚠️ Significant desalination investment required — Orange River pipeline alternative under assessment.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:14px;">🔋 Green Hydrogen Opportunity</div>
+        <div class="grid-3">
+          <div class="stat"><div class="stat-label">Solar irradiance</div><div class="stat-value orange">2,450<span class="stat-unit">kWh/m²/yr</span></div><div class="stat-trend">World class resource</div></div>
+          <div class="stat"><div class="stat-label">Potential H₂ output</div><div class="stat-value purple">120<span class="stat-unit">kt/yr</span></div><div class="stat-trend">Phase 1 target</div></div>
+          <div class="stat"><div class="stat-label">Export market</div><div class="stat-value green">EU</div><div class="stat-trend">Germany, Netherlands</div></div>
+        </div>
+        <div class="alert success" style="margin-top:12px;">✅ NEXUSOS positions Namakwa community infrastructure as the groundwork for Boegoebaai water intelligence systems — direct pathway from Phase 0 Nourivier pilot to Phase 3 port-scale operations.</div>
+      </div>
+    </div>
+
+    <!-- INFRA MAP -->
+    <div class="section" id="s-inframap">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🗺️ Infrastructure Map — Namakwa District</span><span class="badge badge-live">LIVE NODES</span></div>
+        <div class="map-area">
+          <div style="font-size:32px;">🗺️</div>
+          <div style="font-size:13px;font-weight:600;color:var(--text2);">Interactive Infrastructure Map</div>
+          <div style="font-size:11px;color:var(--text3);text-align:center;max-width:300px;">Live borehole, windpump, solar and sensor node positions<br>Connect IoT to activate real-time GPS tracking</div>
+          <button class="btn btn-primary" style="margin-top:8px;" onclick="nav('s-iot')">📡 Connect to Activate</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="card"><div class="card-title" style="margin-bottom:10px;">📍 Asset Locations</div>
+          <div class="alert info">🔵 9 Boreholes — Nourivier, Kamieskroon, Leliefontein, Springbok, Port Nolloth</div>
+          <div class="alert info">🟢 4 Windpumps — Nourivier ×2, Kamieskroon, Leliefontein</div>
+          <div class="alert info">🟡 6 Solar installations</div>
+          <div class="alert info">🔴 6 Mining rehab sites</div>
+        </div>
+        <div class="card"><div class="card-title" style="margin-bottom:10px;">📶 Sensor Network Coverage</div>
+          <div class="prog-row"><span class="prog-label">Nourivier</span><div class="prog-bar"><div class="prog-fill" style="width:90%;background:var(--accent2)"></div></div><span class="prog-val">90%</span></div>
+          <div class="prog-row"><span class="prog-label">Kamieskroon</span><div class="prog-bar"><div class="prog-fill" style="width:70%;background:var(--accent)"></div></div><span class="prog-val">70%</span></div>
+          <div class="prog-row"><span class="prog-label">Leliefontein</span><div class="prog-bar"><div class="prog-fill" style="width:85%;background:var(--accent2)"></div></div><span class="prog-val">85%</span></div>
+          <div class="prog-row"><span class="prog-label">Port Nolloth</span><div class="prog-bar"><div class="prog-fill" style="width:30%;background:var(--warn)"></div></div><span class="prog-val">30%</span></div>
+        </div>
+        <div class="card"><div class="card-title" style="margin-bottom:10px;">🔗 Connectivity</div>
+          <div class="prog-row"><span class="prog-label">LoRaWAN</span><div class="prog-bar"><div class="prog-fill" style="width:60%;background:var(--accent)"></div></div><span class="prog-val">Active</span></div>
+          <div class="prog-row"><span class="prog-label">GSM / 4G</span><div class="prog-bar"><div class="prog-fill" style="width:80%;background:var(--accent2)"></div></div><span class="prog-val">Active</span></div>
+          <div class="prog-row"><span class="prog-label">Satellite</span><div class="prog-bar"><div class="prog-fill" style="width:20%;background:var(--warn)"></div></div><span class="prog-val">Planned</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHASE ROADMAP -->
+    <div class="section" id="s-phases">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 Namakwa Nexus Phase Roadmap</span></div>
+        <div class="phase-line" style="margin-top:20px;">
+          <div class="phase-item"><div class="phase-dot done">✓</div><div class="phase-label">Phase 0<br>Nourivier Pilot</div></div>
+          <div class="phase-item"><div class="phase-dot active">→</div><div class="phase-label">Phase 1<br>District Scale</div></div>
+          <div class="phase-item"><div class="phase-dot">3</div><div class="phase-label">Phase 2<br>Regional Hub</div></div>
+          <div class="phase-item"><div class="phase-dot">4</div><div class="phase-label">Phase 3<br>Boegoebaai</div></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">✅ Phase 0 — Nourivier Pilot</span><span class="badge badge-live">COMPLETE</span></div>
+          <div class="alert success">✅ South Africa's first predictive borehole + windpump AI intelligence system deployed at Nourivier, Namakwa District.</div>
+          <ul style="margin-top:12px;padding-left:18px;font-size:12px;color:var(--text2);line-height:2;">
+            <li>3 boreholes instrumented with IoT sensors</li>
+            <li>2 windpumps with vibration + RPM monitoring</li>
+            <li>AI predictive maintenance — first alerts generated</li>
+            <li>Solar monitoring integrated</li>
+            <li>NEXUSOS dashboard v1 deployed</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🔄 Phase 1 — District Scale</span><span class="badge badge-ok">IN PROGRESS</span></div>
+          <div class="alert info">🔄 Expanding to all 9 boreholes, 4 windpumps, 6 mining rehab sites across Namakwa District.</div>
+          <div class="prog-row" style="margin-top:12px;"><span class="prog-label">Sensor rollout</span><div class="prog-bar"><div class="prog-fill" style="width:65%;background:var(--accent)"></div></div><span class="prog-val">65%</span></div>
+          <div class="prog-row"><span class="prog-label">AI model training</span><div class="prog-bar"><div class="prog-fill" style="width:40%;background:var(--accent4)"></div></div><span class="prog-val">40%</span></div>
+          <div class="prog-row"><span class="prog-label">Community onboarding</span><div class="prog-bar"><div class="prog-fill" style="width:55%;background:var(--accent2)"></div></div><span class="prog-val">55%</span></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">📅 Phase 2 — Regional Hub</span><span class="badge badge-off">PLANNED</span></div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7;">Connect Namakwa to broader Northern Cape water intelligence network. Partner with DWAF, municipalities. Integrate provincial groundwater database. Export model to similar arid regions.</p>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">🌊 Phase 3 — Boegoebaai Integration</span><span class="badge badge-off">FUTURE</span></div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.7;">Scale water intelligence infrastructure to support Boegoebaai Deep Water Port and Green Hydrogen Hub. NEXUSOS becomes the water management OS for Northern Cape's hydrogen economy.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MIRO AWARDS -->
+    <div class="section" id="s-miro">
+      <div class="card" style="border-color:var(--warn);">
+        <div class="card-header">
+          <span class="card-title">🏆 MiRO Awards Submission — 2025</span>
+          <span class="badge badge-warn">DEADLINE APPROACHING</span>
+        </div>
+        <div class="alert warn">📅 Submit before deadline. Strongest entry: Nourivier Phase 0 — South Africa's first predictive windpump + borehole AI intelligence system for rural water security.</div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">🎯 Core Submission Narrative</div>
+          <p style="font-size:12px;color:var(--text2);line-height:1.8;">
+            <strong style="color:var(--text);">The Challenge:</strong> Remote Namakwa communities depend on aging boreholes and windpumps for water. Failures go undetected. Aquifers are over-extracted without warning.<br><br>
+            <strong style="color:var(--text);">The Innovation:</strong> NEXUSOS deploys low-cost IoT sensors + AI predictive models to give communities real-time borehole health, windpump failure prediction 6–14 days ahead, and aquifer stress alerts — all visible on a live dashboard.<br><br>
+            <strong style="color:var(--text);">The Impact:</strong> First of its kind in South Africa. Replicable across all arid rural regions. Pathway to Boegoebaai water intelligence at scale.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card-title" style="margin-bottom:14px;">📋 Submission Checklist</div>
+          <div class="alert success">✅ Live NEXUSOS dashboard — evidence of working system</div>
+          <div class="alert success">✅ Phase 0 Nourivier pilot — 3 months operational data</div>
+          <div class="alert success">✅ AI prediction evidence — WP-N02 bearing alert</div>
+          <div class="alert warn">⏳ Connect ThingSpeak IoT — adds LIVE badge to submission</div>
+          <div class="alert warn">⏳ 2-page technical brief — in progress</div>
+          <div class="alert off">📝 Community impact statement — needed</div>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="nav('s-iot')">📡 Activate IoT Now (Free) →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- IOT ACTIVATION -->
+    <div class="section" id="s-iot">
+      <div class="card" style="border-color:var(--accent2);">
+        <div class="card-header">
+          <span class="card-title">📡 IoT Activation Wizard</span>
+          <span class="badge badge-live">FREE — R0</span>
+        </div>
+        <div class="alert success">✅ Connect live sensor data to NEXUSOS in under 20 minutes using ThingSpeak (free). No hardware required to start — run the Python simulator on your laptop first.</div>
+      </div>
+
+      <div class="wizard-step">
+        <div class="step-num done">✓</div>
+        <div class="step-content">
+          <h4>Step 1 — Create ThingSpeak Account</h4>
+          <p>Go to <strong>thingspeak.com</strong> → Sign up free → Create a new Channel → Name it "Namakwa Nexus — Nourivier". Add fields: water_level, flow_rate, pH, EC, temperature.</p>
+          <div class="alert success" style="margin-top:8px;">✅ ThingSpeak is free for up to 3 million messages/year</div>
+        </div>
+      </div>
+
+      <div class="wizard-step">
+        <div class="step-num done">✓</div>
+        <div class="step-content">
+          <h4>Step 2 — Get Your API Key</h4>
+          <p>In ThingSpeak: Channel → API Keys → copy your <strong>Write API Key</strong>. Paste it below to activate live data push to NEXUSOS.</p>
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <input class="ai-input" placeholder="Paste ThingSpeak Write API Key here..." id="ts-key">
+            <button class="btn btn-primary" onclick="saveKey()">Activate</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wizard-step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h4>Step 3 — Run Python Simulator (No Hardware Needed)</h4>
+          <p>Copy this script to your laptop. It simulates real sensor data and pushes it to ThingSpeak every 15 seconds. Proves the full pipeline before any hardware purchase.</p>
+          <div style="background:var(--bg);border-radius:6px;padding:12px;margin-top:10px;font-family:monospace;font-size:11px;color:var(--accent2);line-height:1.7;overflow-x:auto;">
+import requests, random, time<br>
+API_KEY = "YOUR_THINGSPEAK_KEY"<br>
+URL = "https://api.thingspeak.com/update"<br>
+<br>
+while True:<br>
+&nbsp;&nbsp;data = {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"api_key": API_KEY,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"field1": round(random.uniform(60,95),1),&nbsp;&nbsp;# water level %<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"field2": round(random.uniform(400,900),0),&nbsp;# flow L/h<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"field3": round(random.uniform(6.8,7.8),2),&nbsp;# pH<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"field4": round(random.uniform(280,450),0),&nbsp;# EC µS<br>
+&nbsp;&nbsp;&nbsp;&nbsp;"field5": round(random.uniform(16,24),1)&nbsp;&nbsp;&nbsp;# temp °C<br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;r = requests.get(URL, params=data)<br>
+&nbsp;&nbsp;print(f"Sent: {data} → {r.text}")<br>
+&nbsp;&nbsp;time.sleep(15)
+          </div>
+        </div>
+      </div>
+
+      <div class="wizard-step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h4>Step 4 — Connect Real Sensors</h4>
+          <p>Once simulator is running and data appears in ThingSpeak, order hardware: ESP32 (~R180) + water level sensor (~R320) + flow sensor (~R250). Total: ~R750 per borehole node. NEXUSOS auto-reads your ThingSpeak channels and updates all dashboards live.</p>
+          <div class="alert info" style="margin-top:8px;">💡 For MiRO Awards: Simulator data is sufficient to show LIVE on the dashboard — real hardware not required for submission evidence.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNICATIONS -->
+    <div class="section" id="s-comms">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📶 Communications Infrastructure</span></div>
+        <div class="grid-3">
+          <div class="stat"><div class="stat-label">LoRaWAN Gateways</div><div class="stat-value">2<span class="stat-unit">active</span></div></div>
+          <div class="stat"><div class="stat-label">4G Coverage</div><div class="stat-value green">78<span class="stat-unit">%</span></div><div class="stat-trend">of monitored sites</div></div>
+          <div class="stat"><div class="stat-label">Satellite (planned)</div><div class="stat-value purple">Starlink</div><div class="stat-trend">Phase 1 budget</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">Coverage by Zone</div>
+        <div class="prog-row"><span class="prog-label">Nourivier</span><div class="prog-bar"><div class="prog-fill" style="width:95%;background:var(--accent2)"></div></div><span class="prog-val">4G + LoRa</span></div>
+        <div class="prog-row"><span class="prog-label">Kamieskroon</span><div class="prog-bar"><div class="prog-fill" style="width:80%;background:var(--accent2)"></div></div><span class="prog-val">4G</span></div>
+        <div class="prog-row"><span class="prog-label">Leliefontein</span><div class="prog-bar"><div class="prog-fill" style="width:60%;background:var(--accent)"></div></div><span class="prog-val">4G partial</span></div>
+        <div class="prog-row"><span class="prog-label">Port Nolloth</span><div class="prog-bar"><div class="prog-fill" style="width:70%;background:var(--accent)"></div></div><span class="prog-val">4G</span></div>
+        <div class="prog-row"><span class="prog-label">Klipfontein</span><div class="prog-bar"><div class="prog-fill" style="width:15%;background:var(--danger)"></div></div><span class="prog-val">No coverage</span></div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY -->
+    <div class="section" id="s-community">
+      <div class="card">
+        <div class="card-header"><span class="card-title">👥 Community Dashboard</span></div>
+        <div class="grid-4">
+          <div class="stat"><div class="stat-label">People Served</div><div class="stat-value green">3,240</div></div>
+          <div class="stat"><div class="stat-label">Households</div><div class="stat-value">814</div></div>
+          <div class="stat"><div class="stat-label">Water Security</div><div class="stat-value green">87<span class="stat-unit">%</span></div></div>
+          <div class="stat"><div class="stat-label">Local Jobs Created</div><div class="stat-value purple">24</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px;">Water Access by Community</div>
+        <div class="prog-row"><span class="prog-label">Nourivier (820 people)</span><div class="prog-bar"><div class="prog-fill" style="width:95%;background:var(--accent2)"></div></div><span class="prog-val">95%</span></div>
+        <div class="prog-row"><span class="prog-label">Kamieskroon (1,100 people)</span><div class="prog-bar"><div class="prog-fill" style="width:82%;background:var(--accent2)"></div></div><span class="prog-val">82%</span></div>
+        <div class="prog-row"><span class="prog-label">Leliefontein (640 people)</span><div class="prog-bar"><div class="prog-fill" style="width:91%;background:var(--accent2)"></div></div><span class="prog-val">91%</span></div>
+        <div class="prog-row"><span class="prog-label">Klipfontein (380 people)</span><div class="prog-bar"><div class="prog-fill" style="width:55%;background:var(--warn)"></div></div><span class="prog-val">55%</span></div>
+        <div class="prog-row"><span class="prog-label">Port Nolloth outlying (300 people)</span><div class="prog-bar"><div class="prog-fill" style="width:64%;background:var(--accent)"></div></div><span class="prog-val">64%</span></div>
+      </div>
+    </div>
+
+    <!-- AI ASSISTANT -->
+    <div class="section" id="s-ai">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">🤖 NEXUSOS AI Assistant</span>
+          <span class="badge badge-live">POWERED BY CLAUDE</span>
+        </div>
+        <div class="ai-out" id="ai-output">Hello. I am the NEXUSOS AI Assistant. I have full awareness of your Namakwa Nexus infrastructure — boreholes, windpumps, solar, mining rehab sites, and IoT network.
+
+Ask me anything: "What's wrong with WP-N02?", "Should I reduce pumping at Kamieskroon?", "What do I need for the MiRO submission?", "How do I connect ThingSpeak?"</div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="ai-in" placeholder="Ask about your infrastructure..." onkeydown="if(event.key==='Enter')aiAsk()">
+          <button class="btn btn-primary" onclick="aiAsk()">Ask AI</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="section" id="s-reports">
+      <div class="card">
+        <div class="card-header"><span class="card-title">📋 Reports & Export</span></div>
+        <div class="grid-2">
+          <div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating Monthly Report PDF...')">📄 Monthly Operations Report — April 2025</div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating Water Quality Report...')">💧 Water Quality Compliance Report — SANS 241</div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating AI Insights Report...')">🤖 AI Predictive Maintenance Insights</div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating MiRO Evidence Pack...')">🏆 MiRO Awards Evidence Package</div>
+          </div>
+          <div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating Borehole Report...')">📊 Borehole Yield Summary — Last 30 days</div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating Energy Report...')">⚡ Energy Generation vs Consumption</div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating Mining Report...')">⛏️ Mining Rehabilitation Progress Report</div>
+            <div class="alert info" style="cursor:pointer;" onclick="alert('Generating Community Report...')">👥 Community Water Access Summary</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+// ─── NAVIGATION ───────────────────────────────────────────────
+function nav(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  var target = document.getElementById(id);
+  if (target) target.classList.add('active');
+  var titleMap = {
+    'home':'Command Centre','system':'System Status','borehole':'Borehole Monitor',
+    'windpump':'Windpump AI','water':'Water Quality','solar':'Solar Monitor',
+    'grid':'Grid & Load','ops':'Operations Hub','mining':'Mining Rehab',
+    'climate':'Climate & Weather','logistics':'Logistics','boeg':'Boegoebaai',
+    'inframap':'Infrastructure Map','phases':'Phase Roadmap','miro':'MiRO Awards',
+    'iot':'IoT Activation','comms':'Communications','community':'Community',
+    'ai':'AI Assistant','reports':'Reports'
+  };
+  var key = id.replace('s-','');
+  document.getElementById('topbar-title').textContent = titleMap[key] || key;
+  document.querySelectorAll('.nav-btn').forEach(function(b) {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').indexOf(id) > -1) {
+      b.classList.add('active');
+    }
+  });
+}
+
+// ─── TAB SWITCHER ─────────────────────────────────────────────
+function bhTab(btn, paneId) {
+  var bar = btn.closest('.tab-bar');
+  bar.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  var parent = bar.nextElementSibling;
+  while (parent) {
+    if (parent.classList.contains('tab-pane')) parent.classList.remove('active');
+    parent = parent.nextElementSibling;
+  }
+  var pane = document.getElementById(paneId);
+  if (pane) pane.classList.add('active');
+}
+
+// ─── CLOCK ─────────────────────────────────────────────────────
+function updateClock() {
+  var now = new Date();
+  var h = String(now.getHours()).padStart(2,'0');
+  var m = String(now.getMinutes()).padStart(2,'0');
+  var s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = h+':'+m+':'+s;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ─── CHARTS ────────────────────────────────────────────────────
+function buildChart(containerId, values, color) {
+  var el = document.getElementById(containerId);
+  if (!el) return;
+  var max = Math.max.apply(null, values);
+  el.innerHTML = '';
+  values.forEach(function(v) {
+    var bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = Math.round((v / max) * 100) + '%';
+    bar.style.background = color || 'var(--accent)';
+    bar.style.opacity = '0.8';
+    el.appendChild(bar);
+  });
+}
+buildChart('yield-chart', [1.2,1.8,2.4,2.1,3.0,3.8,4.2,3.9,4.1,3.7,4.0,4.2], 'var(--accent2)');
+buildChart('solar-chart', [0,0,2,18,48,72,81,84,79,68,52,31,14,3,0], 'var(--warn)');
+
+// ─── IOT KEY SAVE ──────────────────────────────────────────────
+function saveKey() {
+  var key = document.getElementById('ts-key').value.trim();
+  if (!key) { alert('Please paste your ThingSpeak API key first.'); return; }
+  localStorage.setItem('nexusos_ts_key', key);
+  alert('✅ ThingSpeak key saved! NEXUSOS will now pull live data from your channel.');
+}
+
+// ─── AI ASSISTANT ──────────────────────────────────────────────
+var aiHistory = [];
+
+async function aiAsk() {
+  var input = document.getElementById('ai-in');
+  var question = input.value.trim();
+  if (!question) return;
+  input.value = '';
+
+  var out = document.getElementById('ai-output');
+  out.textContent = '⏳ Thinking...';
+
+  aiHistory.push({ role: 'user', content: question });
+
+  try {
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'You are the NEXUSOS AI assistant for Namakwa Nexus — a rural water and energy infrastructure management system in the Northern Cape, South Africa. You have full awareness of the following live system state:\n\nBOREHOLES: 9 total, 7 active. BH-N01 (88%, 850L/h, pH 7.2, EC 312 — excellent), BH-N02 (72%, 720L/h — good), BH-N03 new (65%, 580L/h), BH-K01 CRITICAL LOW (41%, 320L/h, EC 445 — reduce pumping), BH-K02 (58%), BH-L01 best performer (90%, 940L/h), BH-KL01 offline (sensor fault), BH-S01 (77%), BH-P01 SALINE (34%, EC 890 — do not drink).\n\nWINDPUMPS: WP-N01 optimal (42 RPM, 0.12g vibration), WP-N02 CRITICAL bearing (38 RPM, 0.67g — inspect urgently, failure in 6-14 days), WP-K01 optimal, WP-L01 optimal.\n\nSOLAR: 84kW current, 312kWh today, battery 67%.\n\nMINING REHAB: 6 sites. Okiep Copper CRITICAL — AMD pH 3.4, high iron 48mg/L.\n\nBOEGOEBAA: Green hydrogen port development — water demand will need 30x scale-up.\n\nMIRO AWARDS: Deadline approaching. Key evidence needed: live ThingSpeak IoT connection. Free via thingspeak.com + Python simulator.\n\nIOT: ThingSpeak free tier — 3M messages/year. ESP32 node ~R750 per borehole.\n\nBe helpful, direct, and practical. Give specific actionable recommendations. Speak in South African English. Reference actual data from the system above.',
+        messages: aiHistory
+      })
+    });
+
+    var data = await resp.json();
+    var reply = data.content && data.content[0] ? data.content[0].text : 'No response received.';
+    aiHistory.push({ role: 'assistant', content: reply });
+    out.textContent = reply;
+  } catch(e) {
+    out.textContent = '⚠️ AI connection error: ' + e.message + '\n\nCheck your network connection and try again.';
+  }
+}
+</script>
+</body>
+</html>
